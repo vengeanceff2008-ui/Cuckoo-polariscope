@@ -1,0 +1,104 @@
+/* ==========================================================================
+   Cuckoo Polariscope - Glass Bridges & Hidden Stress Lines
+   ========================================================================== */
+
+/**
+ * Create a glass bridge connecting two polariscope stations.
+ * @param {number} stationAIndex
+ * @param {number} stationBIndex
+ * @param {Array} stressLines - Array of { t, targetA, targetB }
+ */
+function createBridge(stationAIndex, stationBIndex, stressLines) {
+  return {
+    stationAIndex: stationAIndex,
+    stationBIndex: stationBIndex,
+    stressLines: stressLines.map(function (line) {
+      return {
+        t: line.t,
+        targetA: line.targetA,
+        targetB: line.targetB,
+        revealed: false,
+        visibility: 0.12, // 0.12 = faint hidden, 1.0 = fully revealed
+        justRevealedTimer: 0
+      };
+    })
+  };
+}
+
+/**
+ * Draw a transparent glass bridge and its stress lines between two stations.
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {object} bridge
+ * @param {Array} stations
+ */
+function drawGlassBridge(ctx, bridge, stations) {
+  const stA = stations[bridge.stationAIndex];
+  const stB = stations[bridge.stationBIndex];
+  if (!stA || !stB) return;
+
+  const dx = stB.x - stA.x;
+  const dy = stB.y - stA.y;
+  const length = Math.hypot(dx, dy);
+  const angle = Math.atan2(dy, dx);
+
+  ctx.save();
+  ctx.translate(stA.x, stA.y);
+  ctx.rotate(angle);
+
+  const bridgeHalfHeight = 22;
+  const startX = stA.radius + 4;
+  const endX = length - stB.radius - 4;
+  const span = Math.max(20, endX - startX);
+
+  // Transparent glass body
+  const glassGrad = ctx.createLinearGradient(0, -bridgeHalfHeight, 0, bridgeHalfHeight);
+  glassGrad.addColorStop(0, "rgba(170, 230, 255, 0.28)");
+  glassGrad.addColorStop(0.5, "rgba(210, 245, 255, 0.12)");
+  glassGrad.addColorStop(1, "rgba(130, 200, 235, 0.28)");
+
+  ctx.fillStyle = glassGrad;
+  ctx.fillRect(startX, -bridgeHalfHeight, span, bridgeHalfHeight * 2);
+
+  // Glass border
+  ctx.strokeStyle = "rgba(190, 235, 255, 0.55)";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(startX, -bridgeHalfHeight, span, bridgeHalfHeight * 2);
+
+  // Draw each stress line along the bridge
+  for (let i = 0; i < bridge.stressLines.length; i++) {
+    const line = bridge.stressLines[i];
+    const lineX = startX + span * line.t;
+    drawStressLine(ctx, lineX, bridgeHalfHeight, line);
+  }
+
+  ctx.restore();
+}
+
+/**
+ * Draw a single stress line inside the glass bridge.
+ */
+function drawStressLine(ctx, x, halfHeight, line) {
+  ctx.save();
+
+  if (line.revealed) {
+    ctx.strokeStyle = "#5ef2d6";
+    ctx.lineWidth = 3.5;
+    ctx.shadowColor = "#5ef2d6";
+    ctx.shadowBlur = line.justRevealedTimer > 0 ? 18 : 8;
+  } else {
+    const alpha = Math.max(0.12, line.visibility);
+    ctx.strokeStyle = "rgba(255, 200, 110, " + alpha.toFixed(2) + ")";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4, 4]);
+  }
+
+  // Zig-zag optical stress fracture pattern
+  ctx.beginPath();
+  ctx.moveTo(x - 4, -halfHeight + 4);
+  ctx.lineTo(x + 5, -halfHeight * 0.3);
+  ctx.lineTo(x - 5, halfHeight * 0.3);
+  ctx.lineTo(x + 4, halfHeight - 4);
+  ctx.stroke();
+
+  ctx.restore();
+}

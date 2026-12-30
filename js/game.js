@@ -11,6 +11,7 @@ const gameState = {
   lastTime: 0,
   elapsedTime: 0,
   stations: [],
+  bridges: [],
   selectedStationIndex: 0,
   keysPressed: {},
   isDraggingFilter: false
@@ -32,6 +33,13 @@ function setupLevel1Stations() {
   gameState.stations = [
     createStation(1, "Station 1", 230, 440, 15),
     createStation(2, "Station 2", 730, 440, 120)
+  ];
+  gameState.bridges = [
+    createBridge(0, 1, [
+      { t: 0.25, targetA: 45, targetB: 135 },
+      { t: 0.50, targetA: 90, targetB: 180 },
+      { t: 0.75, targetA: 135, targetB: 45 }
+    ])
   ];
   gameState.selectedStationIndex = 0;
 }
@@ -170,6 +178,10 @@ function updateGame(dt) {
 function drawGame(context) {
   context.clearRect(0, 0, canvas.width, canvas.height);
   drawAtticBackground(context, canvas.width, canvas.height, gameState.elapsedTime);
+
+  for (let i = 0; i < gameState.bridges.length; i++) {
+    drawGlassBridge(context, gameState.bridges[i], gameState.stations);
+  }
 
   for (let i = 0; i < gameState.stations.length; i++) {
     const isSelected = i === gameState.selectedStationIndex;
