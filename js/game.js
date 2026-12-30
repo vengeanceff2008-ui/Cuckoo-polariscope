@@ -254,6 +254,12 @@ function updateGame(dt) {
     gameState.pressure = Math.max(0, gameState.pressure - 18 * totalRevealedThisFrame);
   }
 
+  // Level 2: hitting the critical redline triggers game over
+  if (gameState.level === 2 && gameState.pressure >= gameState.redline) {
+    gameState.status = "gameover";
+    return;
+  }
+
   const progress = getStressLineProgress(gameState.bridges);
   if (progress.total > 0 && progress.revealed === progress.total) {
     if (gameState.level === 1) {

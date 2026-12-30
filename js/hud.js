@@ -73,10 +73,11 @@ function drawPressureGauge(ctx, x, y, pressure, maxPressure, redline) {
   ctx.fill();
 
   // Label
-  ctx.fillStyle = "#f5e6cc";
+  const isDanger = pressure >= redline - 15;
+  ctx.fillStyle = isDanger ? "#ff7b7b" : "#f5e6cc";
   ctx.font = "bold 13px Segoe UI, sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText("PRESSURE: " + Math.round(pressure) + "%", 0, 20);
+  ctx.fillText("PRESSURE: " + Math.round(pressure) + "% (MAX " + redline + "%)", 0, 20);
 
   ctx.restore();
 }
