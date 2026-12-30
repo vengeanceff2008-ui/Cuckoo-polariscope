@@ -14,7 +14,10 @@ const gameState = {
   bridges: [],
   selectedStationIndex: 0,
   keysPressed: {},
-  isDraggingFilter: false
+  isDraggingFilter: false,
+  pressure: 10,
+  maxPressure: 100,
+  redline: 85
 };
 
 /**
@@ -75,6 +78,10 @@ function rotateSelectedStation(deltaDegrees) {
   const station = gameState.stations[gameState.selectedStationIndex];
   if (!station || station.disabled) return;
   station.angle = normalizeAngle(station.angle + deltaDegrees);
+
+  // Gentle pressure increase while rotating
+  const rate = gameState.level === 1 ? 0.04 : 0.14;
+  gameState.pressure = Math.min(gameState.maxPressure, gameState.pressure + Math.abs(deltaDegrees) * rate);
 }
 
 /**
@@ -170,9 +177,14 @@ function updateGame(dt) {
     rotateSelectedStation(rotateSpeed * dt);
   }
 
+  let totalRevealedThisFrame = 0;
   for (let i = 0; i < gameState.bridges.length; i++) {
     updateBridgeVisibility(gameState.bridges[i], gameState.stations);
-    checkStressLineAlignment(gameState.bridges[i], gameState.stations, 8, dt);
+    totalRevealedThisFrame += checkStressLineAlignment(gameState.bridges[i], gameState.stations, 8, dt);
+  }
+
+  if (totalRevealedThisFrame > 0) {
+    gameState.pressure = Math.max(0, gameState.pressure - 18 * totalRevealedThisFrame);
   }
 }
 
@@ -192,6 +204,15 @@ function drawGame(context) {
     const isSelected = i === gameState.selectedStationIndex;
     drawPolariscopeStation(context, gameState.stations[i], isSelected);
   }
+
+  drawPressureGauge(
+    context,
+    canvas.width / 2,
+    72,
+    gameState.pressure,
+    gameState.maxPressure,
+    gameState.redline
+  );
 }
 
 initGame();
