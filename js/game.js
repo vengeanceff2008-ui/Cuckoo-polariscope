@@ -121,8 +121,8 @@ function setupLevel2Stations() {
     ])
   ];
   gameState.cuckooWeights = [
-    createCuckooWeight(200, 120, 320, 0.48, 1.5, 0),
-    createCuckooWeight(760, 120, 320, 0.48, 1.5, Math.PI)
+    createCuckooWeight(200, 120, 320, 0.45, 1.35, 0),
+    createCuckooWeight(760, 120, 320, 0.45, 1.35, Math.PI)
   ];
   gameState.selectedStationIndex = 0;
 }

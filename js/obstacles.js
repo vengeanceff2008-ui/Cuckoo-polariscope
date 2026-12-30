@@ -108,7 +108,7 @@ function checkCuckooCollisions(weights, stations, dt) {
       const dist = Math.hypot(weight.x - station.x, weight.y - station.y);
       if (dist <= weight.radius + station.radius) {
         station.disabled = true;
-        station.disabledTimer = 1.6;
+        station.disabledTimer = 1.2;
       }
     }
   }
