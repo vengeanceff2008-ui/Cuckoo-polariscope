@@ -43,6 +43,8 @@ function startLevel(levelNumber) {
 
   if (levelNumber === 1) {
     setupLevel1Stations();
+  } else if (levelNumber === 2) {
+    setupLevel2Stations();
   }
 }
 
@@ -59,6 +61,32 @@ function setupLevel1Stations() {
       { t: 0.25, targetA: 45, targetB: 135 },
       { t: 0.50, targetA: 90, targetB: 180 },
       { t: 0.75, targetA: 135, targetB: 45 }
+    ])
+  ];
+  gameState.selectedStationIndex = 0;
+}
+
+/**
+ * Set up three polariscope stations and multiple glass bridges for Level 2.
+ */
+function setupLevel2Stations() {
+  gameState.stations = [
+    createStation(1, "Station 1", 200, 455, 20),
+    createStation(2, "Station 2", 480, 245, 110),
+    createStation(3, "Station 3", 760, 455, 210)
+  ];
+  gameState.bridges = [
+    createBridge(0, 1, [
+      { t: 0.35, targetA: 45, targetB: 90 },
+      { t: 0.65, targetA: 135, targetB: 180 }
+    ]),
+    createBridge(1, 2, [
+      { t: 0.35, targetA: 90, targetB: 45 },
+      { t: 0.65, targetA: 180, targetB: 135 }
+    ]),
+    createBridge(0, 2, [
+      { t: 0.35, targetA: 60, targetB: 120 },
+      { t: 0.65, targetA: 150, targetB: 30 }
     ])
   ];
   gameState.selectedStationIndex = 0;
