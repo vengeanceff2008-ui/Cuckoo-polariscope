@@ -119,6 +119,45 @@ function updateBridgeVisibility(bridge, stations) {
 }
 
 /**
+ * Detect when both filters match a stress line's target angles within tolerance.
+ * @param {object} bridge
+ * @param {Array} stations
+ * @param {number} tolerance - Allowed angle error in degrees
+ * @param {number} dt - Frame delta time in seconds
+ * @returns {number} Number of stress lines newly revealed this frame
+ */
+function checkStressLineAlignment(bridge, stations, tolerance, dt) {
+  const stA = stations[bridge.stationAIndex];
+  const stB = stations[bridge.stationBIndex];
+  if (!stA || !stB) return 0;
+
+  let newlyRevealed = 0;
+
+  for (let i = 0; i < bridge.stressLines.length; i++) {
+    const line = bridge.stressLines[i];
+
+    if (line.justRevealedTimer > 0) {
+      line.justRevealedTimer = Math.max(0, line.justRevealedTimer - dt);
+    }
+
+    if (line.revealed) continue;
+    if (stA.disabled || stB.disabled) continue;
+
+    const diffA = getAngleDifference(stA.angle, line.targetA);
+    const diffB = getAngleDifference(stB.angle, line.targetB);
+
+    if (diffA <= tolerance && diffB <= tolerance) {
+      line.revealed = true;
+      line.visibility = 1.0;
+      line.justRevealedTimer = 0.8;
+      newlyRevealed++;
+    }
+  }
+
+  return newlyRevealed;
+}
+
+/**
  * Draw a single stress line inside the glass bridge.
  */
 function drawStressLine(ctx, x, halfHeight, line) {
@@ -143,6 +182,17 @@ function drawStressLine(ctx, x, halfHeight, line) {
   ctx.lineTo(x - 5, halfHeight * 0.3);
   ctx.lineTo(x + 4, halfHeight - 4);
   ctx.stroke();
+
+  // Visible success ring effect when newly revealed
+  if (line.justRevealedTimer > 0) {
+    const progress = 1 - line.justRevealedTimer / 0.8;
+    const ringRadius = 10 + progress * 26;
+    ctx.strokeStyle = "rgba(94, 242, 214, " + (1 - progress).toFixed(2) + ")";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(x, 0, ringRadius, 0, Math.PI * 2);
+    ctx.stroke();
+  }
 
   ctx.restore();
 }
@@ -189,4 +239,43 @@ function updateBridgeVisibility(bridge, stations) {
 
     line.visibility = 0.12 + combined * 0.8;
   }
+}
+
+/**
+ * Detect when both filters match a stress line's target angles within tolerance.
+ * @param {object} bridge
+ * @param {Array} stations
+ * @param {number} tolerance - Allowed angle error in degrees
+ * @param {number} dt - Frame delta time in seconds
+ * @returns {number} Number of stress lines newly revealed this frame
+ */
+function checkStressLineAlignment(bridge, stations, tolerance, dt) {
+  const stA = stations[bridge.stationAIndex];
+  const stB = stations[bridge.stationBIndex];
+  if (!stA || !stB) return 0;
+
+  let newlyRevealed = 0;
+
+  for (let i = 0; i < bridge.stressLines.length; i++) {
+    const line = bridge.stressLines[i];
+
+    if (line.justRevealedTimer > 0) {
+      line.justRevealedTimer = Math.max(0, line.justRevealedTimer - dt);
+    }
+
+    if (line.revealed) continue;
+    if (stA.disabled || stB.disabled) continue;
+
+    const diffA = getAngleDifference(stA.angle, line.targetA);
+    const diffB = getAngleDifference(stB.angle, line.targetB);
+
+    if (diffA <= tolerance && diffB <= tolerance) {
+      line.revealed = true;
+      line.visibility = 1.0;
+      line.justRevealedTimer = 0.8;
+      newlyRevealed++;
+    }
+  }
+
+  return newlyRevealed;
 }

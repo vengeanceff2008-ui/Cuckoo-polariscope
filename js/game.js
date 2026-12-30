@@ -172,6 +172,7 @@ function updateGame(dt) {
 
   for (let i = 0; i < gameState.bridges.length; i++) {
     updateBridgeVisibility(gameState.bridges[i], gameState.stations);
+    checkStressLineAlignment(gameState.bridges[i], gameState.stations, 8, dt);
   }
 }
 
