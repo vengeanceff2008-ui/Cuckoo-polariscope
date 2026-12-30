@@ -4,6 +4,11 @@
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
+const overlayScreen = document.getElementById("overlayScreen");
+const overlayTitle = document.getElementById("overlayTitle");
+const overlayMessage = document.getElementById("overlayMessage");
+const restartBtn = document.getElementById("restartBtn");
+const level1Btn = document.getElementById("level1Btn");
 
 // Simple game state object
 const gameState = {
@@ -41,11 +46,35 @@ function startLevel(levelNumber) {
   gameState.pressure = 10;
   gameState.isDraggingFilter = false;
   gameState.status = "playing";
+  hideOverlay();
 
   if (levelNumber === 1) {
     setupLevel1Stations();
   } else if (levelNumber === 2) {
     setupLevel2Stations();
+  }
+}
+
+/**
+ * Show the Victory or Game Over overlay screen.
+ */
+function showOverlay(isVictory, title, message) {
+  if (!overlayScreen) return;
+  overlayTitle.textContent = title;
+  overlayMessage.textContent = message;
+  const card = overlayScreen.querySelector(".overlay-card");
+  if (card) {
+    card.classList.toggle("gameover", !isVictory);
+  }
+  overlayScreen.classList.remove("hidden");
+}
+
+/**
+ * Hide the Victory / Game Over overlay screen.
+ */
+function hideOverlay() {
+  if (overlayScreen) {
+    overlayScreen.classList.add("hidden");
   }
 }
 
@@ -147,6 +176,11 @@ function setupInputControls() {
       return;
     }
 
+    if (e.key === "r" || e.key === "R") {
+      startLevel(gameState.level);
+      return;
+    }
+
     if (e.key === "1" && gameState.stations.length >= 1) {
       gameState.selectedStationIndex = 0;
     } else if (e.key === "2" && gameState.stations.length >= 2) {
@@ -198,6 +232,17 @@ function setupInputControls() {
     const step = e.deltaY > 0 ? 5 : -5;
     rotateSelectedStation(step);
   }, { passive: false });
+
+  if (restartBtn) {
+    restartBtn.addEventListener("click", function () {
+      startLevel(gameState.level);
+    });
+  }
+  if (level1Btn) {
+    level1Btn.addEventListener("click", function () {
+      startLevel(1);
+    });
+  }
 }
 
 /**
@@ -257,6 +302,11 @@ function updateGame(dt) {
   // Level 2: hitting the critical redline triggers game over
   if (gameState.level === 2 && gameState.pressure >= gameState.redline) {
     gameState.status = "gameover";
+    showOverlay(
+      false,
+      "Pressure Overload!",
+      "The polariscope pressure reached the critical redline. Try again!"
+    );
     return;
   }
 
@@ -267,6 +317,11 @@ function updateGame(dt) {
       gameState.status = "level1_complete";
     } else {
       gameState.status = "victory";
+      showOverlay(
+        true,
+        "Attic Mastered!",
+        "You revealed every stress line in the clockmaker's attic without overloading!"
+      );
     }
   }
 }
