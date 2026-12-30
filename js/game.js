@@ -299,6 +299,9 @@ function drawGame(context) {
     gameState.redline
   );
 
+  const progress = getStressLineProgress(gameState.bridges);
+  drawHUD(context, gameState, progress);
+
   if (gameState.status === "playing") {
     context.fillStyle = "rgba(245, 230, 204, 0.85)";
     context.font = "13px Segoe UI, sans-serif";
