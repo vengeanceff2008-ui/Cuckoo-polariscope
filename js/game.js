@@ -297,11 +297,13 @@ function updateGame(dt) {
 
   if (totalRevealedThisFrame > 0) {
     gameState.pressure = Math.max(0, gameState.pressure - 18 * totalRevealedThisFrame);
+    playMatchChime();
   }
 
   // Level 2: hitting the critical redline triggers game over
   if (gameState.level === 2 && gameState.pressure >= gameState.redline) {
     gameState.status = "gameover";
+    playGameOverTone();
     showOverlay(
       false,
       "Pressure Overload!",
@@ -315,8 +317,10 @@ function updateGame(dt) {
     if (gameState.level === 1) {
       gameState.level2Unlocked = true;
       gameState.status = "level1_complete";
+      playVictoryFanfare();
     } else {
       gameState.status = "victory";
+      playVictoryFanfare();
       showOverlay(
         true,
         "Attic Mastered!",
