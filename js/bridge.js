@@ -158,6 +158,28 @@ function checkStressLineAlignment(bridge, stations, tolerance, dt) {
 }
 
 /**
+ * Count how many stress lines are revealed vs total across all bridges.
+ * @param {Array} bridges
+ * @returns {{ revealed: number, total: number }}
+ */
+function getStressLineProgress(bridges) {
+  let revealed = 0;
+  let total = 0;
+
+  for (let i = 0; i < bridges.length; i++) {
+    const lines = bridges[i].stressLines;
+    total += lines.length;
+    for (let j = 0; j < lines.length; j++) {
+      if (lines[j].revealed) {
+        revealed++;
+      }
+    }
+  }
+
+  return { revealed: revealed, total: total };
+}
+
+/**
  * Draw a single stress line inside the glass bridge.
  */
 function drawStressLine(ctx, x, halfHeight, line) {
@@ -278,4 +300,26 @@ function checkStressLineAlignment(bridge, stations, tolerance, dt) {
   }
 
   return newlyRevealed;
+}
+
+/**
+ * Count how many stress lines are revealed vs total across all bridges.
+ * @param {Array} bridges
+ * @returns {{ revealed: number, total: number }}
+ */
+function getStressLineProgress(bridges) {
+  let revealed = 0;
+  let total = 0;
+
+  for (let i = 0; i < bridges.length; i++) {
+    const lines = bridges[i].stressLines;
+    total += lines.length;
+    for (let j = 0; j < lines.length; j++) {
+      if (lines[j].revealed) {
+        revealed++;
+      }
+    }
+  }
+
+  return { revealed: revealed, total: total };
 }

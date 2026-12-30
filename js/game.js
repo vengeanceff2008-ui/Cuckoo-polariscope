@@ -17,7 +17,9 @@ const gameState = {
   isDraggingFilter: false,
   pressure: 10,
   maxPressure: 100,
-  redline: 85
+  redline: 85,
+  status: "playing", // "playing" | "level1_complete" | "victory" | "gameover"
+  level2Unlocked: false
 };
 
 /**
@@ -37,6 +39,7 @@ function startLevel(levelNumber) {
   gameState.level = levelNumber;
   gameState.pressure = 10;
   gameState.isDraggingFilter = false;
+  gameState.status = "playing";
 
   if (levelNumber === 1) {
     setupLevel1Stations();
@@ -105,6 +108,11 @@ function setupInputControls() {
   window.addEventListener("keydown", function (e) {
     gameState.keysPressed[e.key] = true;
 
+    if (gameState.status === "level1_complete" && (e.key === "Enter" || e.key === " ")) {
+      startLevel(2);
+      return;
+    }
+
     if (e.key === "1" && gameState.stations.length >= 1) {
       gameState.selectedStationIndex = 0;
     } else if (e.key === "2" && gameState.stations.length >= 2) {
@@ -119,6 +127,11 @@ function setupInputControls() {
   });
 
   canvas.addEventListener("mousedown", function (e) {
+    if (gameState.status === "level1_complete") {
+      startLevel(2);
+      return;
+    }
+
     const pos = getCanvasMousePos(e);
     // Check if user clicked on a station
     for (let i = 0; i < gameState.stations.length; i++) {
@@ -201,6 +214,16 @@ function updateGame(dt) {
   if (totalRevealedThisFrame > 0) {
     gameState.pressure = Math.max(0, gameState.pressure - 18 * totalRevealedThisFrame);
   }
+
+  const progress = getStressLineProgress(gameState.bridges);
+  if (progress.total > 0 && progress.revealed === progress.total) {
+    if (gameState.level === 1) {
+      gameState.level2Unlocked = true;
+      gameState.status = "level1_complete";
+    } else {
+      gameState.status = "victory";
+    }
+  }
 }
 
 /**
@@ -229,7 +252,7 @@ function drawGame(context) {
     gameState.redline
   );
 
-  if (gameState.level === 1) {
+  if (gameState.level === 1 && gameState.status === "playing") {
     context.fillStyle = "rgba(245, 230, 204, 0.85)";
     context.font = "13px Segoe UI, sans-serif";
     context.textAlign = "center";
@@ -239,6 +262,33 @@ function drawGame(context) {
       canvas.height - 16
     );
   }
+
+  if (gameState.status === "level1_complete") {
+    drawLevel1CompleteBanner(context);
+  }
+}
+
+/**
+ * Draw Level 1 completion banner prompting player to advance to Level 2.
+ */
+function drawLevel1CompleteBanner(ctx) {
+  ctx.save();
+  ctx.fillStyle = "rgba(20, 12, 8, 0.78)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = "#5ef2d6";
+  ctx.font = "bold 32px Segoe UI, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("Level 1 Complete!", canvas.width / 2, canvas.height / 2 - 30);
+
+  ctx.fillStyle = "#f5e6cc";
+  ctx.font = "18px Segoe UI, sans-serif";
+  ctx.fillText("All stress lines revealed. Level 2 is now unlocked!", canvas.width / 2, canvas.height / 2 + 10);
+
+  ctx.fillStyle = "#ffd166";
+  ctx.font = "bold 16px Segoe UI, sans-serif";
+  ctx.fillText("Click anywhere or press Enter to start Level 2", canvas.width / 2, canvas.height / 2 + 52);
+  ctx.restore();
 }
 
 initGame();
