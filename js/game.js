@@ -169,6 +169,10 @@ function updateGame(dt) {
   if (gameState.keysPressed["ArrowRight"] || gameState.keysPressed["d"] || gameState.keysPressed["D"]) {
     rotateSelectedStation(rotateSpeed * dt);
   }
+
+  for (let i = 0; i < gameState.bridges.length; i++) {
+    updateBridgeVisibility(gameState.bridges[i], gameState.stations);
+  }
 }
 
 /**

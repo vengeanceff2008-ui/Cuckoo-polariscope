@@ -75,6 +75,50 @@ function drawGlassBridge(ctx, bridge, stations) {
 }
 
 /**
+ * Calculate the shortest angular distance between two angles in degrees (0 to 180).
+ * @param {number} a
+ * @param {number} b
+ * @returns {number}
+ */
+function getAngleDifference(a, b) {
+  let diff = Math.abs((a % 360) - (b % 360));
+  if (diff > 180) {
+    diff = 360 - diff;
+  }
+  return diff;
+}
+
+/**
+ * Update how visible each hidden stress line is based on current filter angles.
+ * Different filter angles reveal different portions of the hidden stress lines.
+ * @param {object} bridge
+ * @param {Array} stations
+ */
+function updateBridgeVisibility(bridge, stations) {
+  const stA = stations[bridge.stationAIndex];
+  const stB = stations[bridge.stationBIndex];
+  if (!stA || !stB) return;
+
+  for (let i = 0; i < bridge.stressLines.length; i++) {
+    const line = bridge.stressLines[i];
+    if (line.revealed) {
+      line.visibility = 1.0;
+      continue;
+    }
+
+    const diffA = getAngleDifference(stA.angle, line.targetA);
+    const diffB = getAngleDifference(stB.angle, line.targetB);
+
+    // Combine both filter alignments into a 0..1 closeness score
+    const scoreA = Math.max(0, 1 - diffA / 60);
+    const scoreB = Math.max(0, 1 - diffB / 60);
+    const combined = (scoreA + scoreB) / 2;
+
+    line.visibility = 0.12 + combined * 0.8;
+  }
+}
+
+/**
  * Draw a single stress line inside the glass bridge.
  */
 function drawStressLine(ctx, x, halfHeight, line) {
@@ -101,4 +145,48 @@ function drawStressLine(ctx, x, halfHeight, line) {
   ctx.stroke();
 
   ctx.restore();
+}
+
+/**
+ * Calculate the shortest angular distance between two angles in degrees (0 to 180).
+ * @param {number} a
+ * @param {number} b
+ * @returns {number}
+ */
+function getAngleDifference(a, b) {
+  let diff = Math.abs((a % 360) - (b % 360));
+  if (diff > 180) {
+    diff = 360 - diff;
+  }
+  return diff;
+}
+
+/**
+ * Update how visible each hidden stress line is based on current filter angles.
+ * Different filter angles reveal different portions of the hidden stress lines.
+ * @param {object} bridge
+ * @param {Array} stations
+ */
+function updateBridgeVisibility(bridge, stations) {
+  const stA = stations[bridge.stationAIndex];
+  const stB = stations[bridge.stationBIndex];
+  if (!stA || !stB) return;
+
+  for (let i = 0; i < bridge.stressLines.length; i++) {
+    const line = bridge.stressLines[i];
+    if (line.revealed) {
+      line.visibility = 1.0;
+      continue;
+    }
+
+    const diffA = getAngleDifference(stA.angle, line.targetA);
+    const diffB = getAngleDifference(stB.angle, line.targetB);
+
+    // Combine both filter alignments into a 0..1 closeness score
+    const scoreA = Math.max(0, 1 - diffA / 60);
+    const scoreB = Math.max(0, 1 - diffB / 60);
+    const combined = (scoreA + scoreB) / 2;
+
+    line.visibility = 0.12 + combined * 0.8;
+  }
 }
