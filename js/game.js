@@ -8,7 +8,8 @@ const ctx = canvas.getContext("2d");
 // Simple game state object
 const gameState = {
   level: 1,
-  lastTime: 0
+  lastTime: 0,
+  elapsedTime: 0
 };
 
 /**
@@ -37,8 +38,7 @@ function gameLoop(timestamp) {
  * @param {number} dt - Time elapsed since last frame (seconds).
  */
 function updateGame(dt) {
-  // Logic will be added in upcoming phases
-  void dt;
+  gameState.elapsedTime += dt;
 }
 
 /**
@@ -47,13 +47,7 @@ function updateGame(dt) {
  */
 function drawGame(context) {
   context.clearRect(0, 0, canvas.width, canvas.height);
-  context.fillStyle = "#2b1d16";
-  context.fillRect(0, 0, canvas.width, canvas.height);
-
-  context.fillStyle = "#f3c677";
-  context.font = "24px Segoe UI, sans-serif";
-  context.textAlign = "center";
-  context.fillText("Cuckoo Polariscope - Canvas Ready", canvas.width / 2, canvas.height / 2);
+  drawAtticBackground(context, canvas.width, canvas.height, gameState.elapsedTime);
 }
 
 initGame();
