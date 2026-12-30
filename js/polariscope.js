@@ -104,5 +104,11 @@ function drawPolariscopeStation(ctx, station, isSelected) {
   ctx.textAlign = "center";
   ctx.fillText(station.label, 0, station.radius + 48);
 
+  // Current angle badge above station
+  const displayAngle = Math.round(((station.angle % 360) + 360) % 360);
+  ctx.fillStyle = isSelected ? "#ffd166" : "#d8c3a5";
+  ctx.font = "bold 15px Consolas, monospace";
+  ctx.fillText(displayAngle + "°", 0, -station.radius - 18);
+
   ctx.restore();
 }
