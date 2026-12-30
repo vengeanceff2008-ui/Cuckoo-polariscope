@@ -106,9 +106,9 @@ function drawPolariscopeStation(ctx, station, isSelected) {
 
   // Current angle badge above station
   const displayAngle = Math.round(((station.angle % 360) + 360) % 360);
-  ctx.fillStyle = isSelected ? "#ffd166" : "#d8c3a5";
+  ctx.fillStyle = station.disabled ? "#ff7b7b" : isSelected ? "#ffd166" : "#d8c3a5";
   ctx.font = "bold 15px Consolas, monospace";
-  ctx.fillText(displayAngle + "°", 0, -station.radius - 18);
+  ctx.fillText(station.disabled ? "BLOCKED" : displayAngle + "°", 0, -station.radius - 18);
 
   ctx.restore();
 }

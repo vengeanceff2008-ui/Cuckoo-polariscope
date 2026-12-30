@@ -233,6 +233,7 @@ function updateGame(dt) {
   if (gameState.status !== "playing") return;
 
   updateCuckooWeights(gameState.cuckooWeights, gameState.elapsedTime);
+  checkCuckooCollisions(gameState.cuckooWeights, gameState.stations, dt);
 
   const rotateSpeed = 95; // degrees per second
   if (gameState.keysPressed["ArrowLeft"] || gameState.keysPressed["a"] || gameState.keysPressed["A"]) {

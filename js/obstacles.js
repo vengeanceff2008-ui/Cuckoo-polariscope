@@ -85,3 +85,31 @@ function drawCuckooWeights(ctx, weights) {
     ctx.restore();
   }
 }
+
+/**
+ * Detect collisions between swinging cuckoo weights and polariscope stations.
+ * Temporarily disables any station hit by a weight.
+ * @param {Array} weights
+ * @param {Array} stations
+ * @param {number} dt
+ */
+function checkCuckooCollisions(weights, stations, dt) {
+  for (let s = 0; s < stations.length; s++) {
+    const station = stations[s];
+    if (station.disabledTimer > 0) {
+      station.disabledTimer = Math.max(0, station.disabledTimer - dt);
+      if (station.disabledTimer === 0) {
+        station.disabled = false;
+      }
+    }
+
+    for (let w = 0; w < weights.length; w++) {
+      const weight = weights[w];
+      const dist = Math.hypot(weight.x - station.x, weight.y - station.y);
+      if (dist <= weight.radius + station.radius) {
+        station.disabled = true;
+        station.disabledTimer = 1.6;
+      }
+    }
+  }
+}
