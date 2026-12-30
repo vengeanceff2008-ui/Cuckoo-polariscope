@@ -12,6 +12,7 @@ const gameState = {
   elapsedTime: 0,
   stations: [],
   bridges: [],
+  cuckooWeights: [],
   selectedStationIndex: 0,
   keysPressed: {},
   isDraggingFilter: false,
@@ -63,6 +64,7 @@ function setupLevel1Stations() {
       { t: 0.75, targetA: 135, targetB: 45 }
     ])
   ];
+  gameState.cuckooWeights = [];
   gameState.selectedStationIndex = 0;
 }
 
@@ -88,6 +90,10 @@ function setupLevel2Stations() {
       { t: 0.35, targetA: 60, targetB: 120 },
       { t: 0.65, targetA: 150, targetB: 30 }
     ])
+  ];
+  gameState.cuckooWeights = [
+    createCuckooWeight(200, 120, 320, 0.48, 1.5, 0),
+    createCuckooWeight(760, 120, 320, 0.48, 1.5, Math.PI)
   ];
   gameState.selectedStationIndex = 0;
 }
@@ -224,6 +230,10 @@ function updateFilterAngleFromMouse(station, mouseX, mouseY) {
 function updateGame(dt) {
   gameState.elapsedTime += dt;
 
+  if (gameState.status !== "playing") return;
+
+  updateCuckooWeights(gameState.cuckooWeights, gameState.elapsedTime);
+
   const rotateSpeed = 95; // degrees per second
   if (gameState.keysPressed["ArrowLeft"] || gameState.keysPressed["a"] || gameState.keysPressed["A"]) {
     rotateSelectedStation(-rotateSpeed * dt);
@@ -270,6 +280,8 @@ function drawGame(context) {
     const isSelected = i === gameState.selectedStationIndex;
     drawPolariscopeStation(context, gameState.stations[i], isSelected);
   }
+
+  drawCuckooWeights(context, gameState.cuckooWeights);
 
   drawPressureGauge(
     context,
