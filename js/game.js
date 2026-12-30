@@ -299,15 +299,14 @@ function drawGame(context) {
     gameState.redline
   );
 
-  if (gameState.level === 1 && gameState.status === "playing") {
+  if (gameState.status === "playing") {
     context.fillStyle = "rgba(245, 230, 204, 0.85)";
     context.font = "13px Segoe UI, sans-serif";
     context.textAlign = "center";
-    context.fillText(
-      "Training: Rotate Station 1 & 2 filters to reveal all 3 hidden stress lines.",
-      canvas.width / 2,
-      canvas.height - 16
-    );
+    const hintText = gameState.level === 1
+      ? "Training: Rotate Station 1 & 2 filters to reveal all 3 hidden stress lines."
+      : "Level 2: Reveal all 6 stress lines across 3 bridges! Avoid cuckoo weights & keep pressure below 85%.";
+    context.fillText(hintText, canvas.width / 2, canvas.height - 16);
   }
 
   if (gameState.status === "level1_complete") {
