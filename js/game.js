@@ -24,9 +24,23 @@ const gameState = {
  * Initialize the game and start the main animation loop.
  */
 function initGame() {
-  setupLevel1Stations();
+  startLevel(1);
   setupInputControls();
   requestAnimationFrame(gameLoop);
+}
+
+/**
+ * Start or restart a specific level.
+ * @param {number} levelNumber
+ */
+function startLevel(levelNumber) {
+  gameState.level = levelNumber;
+  gameState.pressure = 10;
+  gameState.isDraggingFilter = false;
+
+  if (levelNumber === 1) {
+    setupLevel1Stations();
+  }
 }
 
 /**
@@ -178,9 +192,10 @@ function updateGame(dt) {
   }
 
   let totalRevealedThisFrame = 0;
+  const tolerance = gameState.level === 1 ? 10 : 8;
   for (let i = 0; i < gameState.bridges.length; i++) {
     updateBridgeVisibility(gameState.bridges[i], gameState.stations);
-    totalRevealedThisFrame += checkStressLineAlignment(gameState.bridges[i], gameState.stations, 8, dt);
+    totalRevealedThisFrame += checkStressLineAlignment(gameState.bridges[i], gameState.stations, tolerance, dt);
   }
 
   if (totalRevealedThisFrame > 0) {
@@ -213,6 +228,17 @@ function drawGame(context) {
     gameState.maxPressure,
     gameState.redline
   );
+
+  if (gameState.level === 1) {
+    context.fillStyle = "rgba(245, 230, 204, 0.85)";
+    context.font = "13px Segoe UI, sans-serif";
+    context.textAlign = "center";
+    context.fillText(
+      "Training: Rotate Station 1 & 2 filters to reveal all 3 hidden stress lines.",
+      canvas.width / 2,
+      canvas.height - 16
+    );
+  }
 }
 
 initGame();
